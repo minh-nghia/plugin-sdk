@@ -76,6 +76,12 @@ message GetKeyRequest {
   RequestParameters parameters = 1;
 }
 
+message ReplicaKey {
+  string arn = 1; // The ARN of the replica key
+  string region = 2; // The region where the replica key resides
+  string status = 3; // The current status of the replica key (e.g., enabled, disabled)
+}
+
 message GetKeyResponse {
   string key_id = 1; // The ID of the retrieved key
   KeyAlgorithm algorithm = 2; // The algorithm used for the key
@@ -83,6 +89,7 @@ message GetKeyResponse {
   string usage = 4; // The intended usage of the key (e.g., encryption, signing)
   string latest_key_version_id = 5; // The ID of the latest key version
   optional google.protobuf.Timestamp latest_rotation_time = 6; // The timestamp of the latest key rotation
+  repeated ReplicaKey replica_keys = 7; // Replica keys across regions, present when this is a multi-region primary key
 }
 
 message GetKeyVersionsRequest {
@@ -105,11 +112,13 @@ message CreateKeyRequest {
   optional string id = 3; // Optional predefined key ID
   string region = 4; // The region in which to create the key
   KeyType key_type = 5; // Key type (system-managed or BYOK)
+  repeated string replica_regions = 6; // Additional regions where the key should be replicated
 }
 
 message CreateKeyResponse {
   string key_id = 1; // The ID of the created key
   string status = 2; // The current status of the key (e.g., enabled, disabled)
+  repeated ReplicaKey replica_keys = 3; // The replica keys created, if any
 }
 
 // DeleteKeyRequest contains parameters for key deletion
